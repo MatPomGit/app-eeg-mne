@@ -1,0 +1,6 @@
+# Instrukcje projektowe
+
+Stosuj KISS, zachowuj dane badawcze poza repozytorium i nie publikuj bez zatwierdzenia. Przed zmianą sprawdź dokładny SHA i wykonaj właściwe testy.
+
+## Runbook (obowiązkowy)
+Utrzymuj [runbook](docs/operations/runbook.md) jako kanoniczną instrukcję operacyjną. Aktualizuj go w tym samym PR co zmiana poleceń, środowiska lub procedur awaryjnych; nie usuwaj ani nie duplikuj.
