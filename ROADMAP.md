@@ -1,12 +1,12 @@
 # app-eeg-mne: roadmapa
 
-**Wersja przeglądu:** 1.0.0 · **Data:** 2026-12-03
+**Wersja przeglądu:** 1.0.1 · **Data:** 2026-12-03
 
 ## Stan i zakres
 
-Repozytorium utrzymuje dwie niezależne, odtwarzalne ścieżki dydaktyczne, bez akwizycji sprzętowej i bez zastosowania diagnostycznego:
+Repozytorium utrzymuje dwie niezależne ścieżki dydaktyczne do odtworzenia, bez akwizycji sprzętowej i bez zastosowania diagnostycznego:
 
-- [ERP CORE P3](notebook/eeg_P3_ERP_1.6.4.ipynb): oddball, amplituda P3 i dekodowanie cel/niecel; podział klasyfikatora według uczestników. Metoda 1.6.5 zachowuje starszą nazwę pliku, a osadzone wyniki 1.6.4 są historyczne.
+- [ERP CORE P3](notebook/eeg_P3_ERP_1.6.4.ipynb): oddball, amplituda P3 i dekodowanie cel/niecel; podział klasyfikatora według uczestników. Metoda 1.6.5 zachowuje starszą nazwę pliku. Osadzone wyniki 1.6.4 są historyczne i nie zastępują pełnego przebiegu metody 1.6.5.
 - [Warsztat MNE/EEGBCI](mne-eeg-presentation/README.md): wyobrażanie ruchu, moc mu, CSP + LDA; walidacja według biegów tej samej osoby. Nie należy interpretować jej jako generalizacji między osobami.
 
 [Audyt naukowy](docs/SCIENTIFIC_AUDIT.md) ustala ograniczenia metod. [Runbook](docs/runbook.md) pozostaje źródłem procedur uruchomienia.
