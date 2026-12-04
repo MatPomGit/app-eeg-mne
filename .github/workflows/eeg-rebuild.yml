@@ -2,6 +2,7 @@ name: EEG reproducibility and presentation rebuild
 
 on:
   pull_request:
+    types: [opened, synchronize, reopened, ready_for_review]
     paths:
       - 'mne-eeg-presentation/**'
       - '.github/workflows/eeg-rebuild.yml'
