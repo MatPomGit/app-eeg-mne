@@ -39,7 +39,7 @@ jobs:
 
   deploy:
     name: Publish site/
-    if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' && inputs.storage-approved
+    if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' && inputs.storage-approved && github.run_attempt == 1
     needs: validate
     runs-on: ubuntu-latest
     permissions:

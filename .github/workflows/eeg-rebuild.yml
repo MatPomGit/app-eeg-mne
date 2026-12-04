@@ -38,7 +38,7 @@ jobs:
         with:
           python-version: '3.12'
       - name: Require explicit storage approval
-        if: github.event_name == 'workflow_dispatch' && inputs.export-materials && !inputs.storage-approved
+        if: github.event_name == 'workflow_dispatch' && inputs.export-materials && (!inputs.storage-approved || github.run_attempt != 1)
         run: exit 1
       - name: Install XeLaTeX, fonts and PDF tools
         run: |
@@ -60,7 +60,7 @@ jobs:
           cd mne-eeg-presentation
           bash build.sh
       - name: Check export storage budget
-        if: github.event_name == 'workflow_dispatch' && inputs.export-materials && inputs.storage-approved
+        if: github.event_name == 'workflow_dispatch' && inputs.export-materials && inputs.storage-approved && github.run_attempt == 1
         run: |
           python - <<'PY'
           from pathlib import Path
@@ -71,7 +71,7 @@ jobs:
               raise SystemExit(f"Export exceeds 10 MiB: {size}")
           PY
       - name: Upload reproducibility artifacts
-        if: github.event_name == 'workflow_dispatch' && inputs.export-materials && inputs.storage-approved
+        if: github.event_name == 'workflow_dispatch' && inputs.export-materials && inputs.storage-approved && github.run_attempt == 1
         uses: actions/upload-artifact@v4
         with:
           name: eeg-validated-materials
