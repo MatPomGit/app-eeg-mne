@@ -17,3 +17,7 @@ Przy FAIL zapisz pierwszy błąd, dokładny SHA, polecenie i wersje narzędzi. N
 
 ## Odtworzenie i odbiór
 Zabezpiecz konfiguracje i wyniki w uprawnionym magazynie; odtwórz poprzedni zweryfikowany SHA w osobnym katalogu i ponownie uruchom kontrole. Nie wykonuj force-push ani automatycznego usuwania danych. W PR zapisz wyniki PASS/FAIL/NOT_RUN oraz blokady. Publikacja i zmiany produkcyjne wymagają odrębnej zgody.
+
+## Actions Storage
+
+Stosuj politykę AGENTS.md. Odtwarzanie EEG bez uploadu jest domyślne; ręczny eksport wymaga `export-materials=true` i flagi właściciela `ACTIONS_STORAGE_APPROVED=true` po sprawdzeniu salda. Limit 10 MiB obejmuje sumę czterech źródłowych plików, retencja 1 dzień. Pages wymaga tej samej flagi i ma osobny limit 50 MiB przed uploadem; publikacja wymaga zgody. Usuń flagę po zatwierdzonym uruchomieniu. Cache pip wyłączony. Nie przechowuj danych EEG uczestników w Git ani artefaktach.

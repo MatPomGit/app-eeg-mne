@@ -34,7 +34,7 @@ jobs:
 
   deploy:
     name: Publish site/
-    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main' && vars.ACTIONS_STORAGE_APPROVED == 'true'
     needs: validate
     runs-on: ubuntu-latest
     permissions:
@@ -47,8 +47,12 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - uses: actions/configure-pages@v5
+      - name: Check Pages storage budget
+        run: |
+          python3 -c 'from pathlib import Path; s=sum(p.stat().st_size for p in Path("site").rglob("*") if p.is_file()); assert s <= 50*1024**2, s'
       - uses: actions/upload-pages-artifact@v3
         with:
           path: site
+          retention-days: 1
       - id: deployment
         uses: actions/deploy-pages@v4

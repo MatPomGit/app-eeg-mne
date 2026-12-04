@@ -6,6 +6,11 @@ on:
       - 'mne-eeg-presentation/**'
       - '.github/workflows/eeg-rebuild.yml'
   workflow_dispatch:
+    inputs:
+      export-materials:
+        description: Export validated materials (requires storage approval)
+        type: boolean
+        default: false
 
 permissions:
   contents: write
@@ -16,7 +21,7 @@ concurrency:
 
 jobs:
   rebuild:
-    if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
+    if: github.event_name != 'pull_request' || (!github.event.pull_request.draft && github.event.pull_request.head.repo.full_name == github.repository)
     runs-on: ubuntu-24.04
     timeout-minutes: 45
     steps:
@@ -26,8 +31,6 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
-          cache: pip
-          cache-dependency-path: mne-eeg-presentation/requirements.txt
       - name: Install XeLaTeX, fonts and PDF tools
         run: |
           sudo apt-get update -qq
@@ -47,12 +50,24 @@ jobs:
         run: |
           cd mne-eeg-presentation
           bash build.sh
+      - name: Check export storage budget
+        if: github.event_name == 'workflow_dispatch' && inputs.export-materials && vars.ACTIONS_STORAGE_APPROVED == 'true'
+        run: |
+          python - <<'PY'
+          from pathlib import Path
+          root = Path("mne-eeg-presentation")
+          paths = [root / p for p in ("output/mne_eeg_32_slajdy.pdf", "output/mne_eeg_32_slajdy_notes.pdf", "output/results/results.json", "notebooks/mne_eeg_workshop.ipynb")]
+          size = sum(p.stat().st_size for p in paths)
+          if size > 10 * 1024**2:
+              raise SystemExit(f"Export exceeds 10 MiB: {size}")
+          PY
       - name: Upload reproducibility artifacts
+        if: github.event_name == 'workflow_dispatch' && inputs.export-materials && vars.ACTIONS_STORAGE_APPROVED == 'true'
         uses: actions/upload-artifact@v4
         with:
           name: eeg-validated-materials
           if-no-files-found: error
-          retention-days: 14
+          retention-days: 1
           path: |
             mne-eeg-presentation/output/mne_eeg_32_slajdy.pdf
             mne-eeg-presentation/output/mne_eeg_32_slajdy_notes.pdf
