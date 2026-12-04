@@ -12,9 +12,13 @@ on:
         description: Export validated materials (requires storage approval)
         type: boolean
         default: false
+      storage-approved:
+        description: Confirm storage below 75% and approve this run only
+        type: boolean
+        default: false
 
 permissions:
-  contents: write
+  contents: read
 
 concurrency:
   group: eeg-rebuild-${{ github.event.pull_request.number || github.ref }}
@@ -28,10 +32,14 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: ${{ github.event.pull_request.head.ref || github.ref_name }}
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          persist-credentials: false
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
+      - name: Require explicit storage approval
+        if: github.event_name == 'workflow_dispatch' && inputs.export-materials && !inputs.storage-approved
+        run: exit 1
       - name: Install XeLaTeX, fonts and PDF tools
         run: |
           sudo apt-get update -qq
@@ -52,7 +60,7 @@ jobs:
           cd mne-eeg-presentation
           bash build.sh
       - name: Check export storage budget
-        if: github.event_name == 'workflow_dispatch' && inputs.export-materials && vars.ACTIONS_STORAGE_APPROVED == 'true'
+        if: github.event_name == 'workflow_dispatch' && inputs.export-materials && inputs.storage-approved
         run: |
           python - <<'PY'
           from pathlib import Path
@@ -63,7 +71,7 @@ jobs:
               raise SystemExit(f"Export exceeds 10 MiB: {size}")
           PY
       - name: Upload reproducibility artifacts
-        if: github.event_name == 'workflow_dispatch' && inputs.export-materials && vars.ACTIONS_STORAGE_APPROVED == 'true'
+        if: github.event_name == 'workflow_dispatch' && inputs.export-materials && inputs.storage-approved
         uses: actions/upload-artifact@v4
         with:
           name: eeg-validated-materials
@@ -74,19 +82,4 @@ jobs:
             mne-eeg-presentation/output/mne_eeg_32_slajdy_notes.pdf
             mne-eeg-presentation/output/results/results.json
             mne-eeg-presentation/notebooks/mne_eeg_workshop.ipynb
-      - name: Synchronize generated materials with PR branch
-        if: github.event_name == 'pull_request'
-        run: |
-          git config user.name 'github-actions[bot]'
-          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-          git add -f \
-            mne-eeg-presentation/presentation/console \
-            mne-eeg-presentation/presentation/figures \
-            mne-eeg-presentation/output/results \
-            mne-eeg-presentation/output/mne_eeg_32_slajdy.pdf \
-            mne-eeg-presentation/output/mne_eeg_32_slajdy_notes.pdf \
-            mne-eeg-presentation/notebooks/mne_eeg_workshop.ipynb
-          if ! git diff --cached --quiet; then
-            git commit -m 'chore(eeg): rebuild validated materials [skip ci]'
-            git push origin HEAD:${{ github.event.pull_request.head.ref }}
-          fi
+

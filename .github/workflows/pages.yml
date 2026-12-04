@@ -13,6 +13,11 @@ on:
       - 'tests/test_site.py'
       - '.github/workflows/pages.yml'
   workflow_dispatch:
+    inputs:
+      storage-approved:
+        description: Confirm storage below 75% and approve this run only
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -34,7 +39,7 @@ jobs:
 
   deploy:
     name: Publish site/
-    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main' && vars.ACTIONS_STORAGE_APPROVED == 'true'
+    if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' && inputs.storage-approved
     needs: validate
     runs-on: ubuntu-latest
     permissions:
@@ -49,7 +54,7 @@ jobs:
       - uses: actions/configure-pages@v5
       - name: Check Pages storage budget
         run: |
-          python3 -c 'from pathlib import Path; s=sum(p.stat().st_size for p in Path("site").rglob("*") if p.is_file()); assert s <= 50*1024**2, s'
+          python3 -c 'from pathlib import Path; s=sum(p.stat().st_size for p in Path("site").rglob("*") if p.is_file()); raise SystemExit(0 if s <= 50*1024**2 else f"Pages exceeds 50 MiB: {s}")'
       - uses: actions/upload-pages-artifact@v3
         with:
           path: site

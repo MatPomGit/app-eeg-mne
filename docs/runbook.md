@@ -20,4 +20,4 @@ Zabezpiecz konfiguracje i wyniki w uprawnionym magazynie; odtwórz poprzedni zwe
 
 ## Actions Storage
 
-Stosuj politykę AGENTS.md. Odtwarzanie EEG bez uploadu jest domyślne; ręczny eksport wymaga `export-materials=true` i flagi właściciela `ACTIONS_STORAGE_APPROVED=true` po sprawdzeniu salda. Limit 10 MiB obejmuje sumę czterech źródłowych plików, retencja 1 dzień. Pages wymaga tej samej flagi i ma osobny limit 50 MiB przed uploadem; publikacja wymaga zgody. Usuń flagę po zatwierdzonym uruchomieniu. Cache pip wyłączony. Nie przechowuj danych EEG uczestników w Git ani artefaktach.
+Stosuj politykę AGENTS.md. Odtwarzanie EEG bez uploadu jest domyślne; ręczny eksport wymaga `export-materials=true` i `storage-approved=true` po sprawdzeniu salda. Limit 10 MiB obejmuje sumę czterech źródłowych plików, retencja 1 dzień. Pages wymaga odrębnego ręcznego uruchomienia z `storage-approved=true`, limit 50 MiB. Nie ponawiaj zatwierdzonego run bez nowej zgody. Cache pip wyłączony. CI nie wykonuje automatycznych commitów; wymagane materiały naukowe aktualizuj świadomie po lokalnej walidacji. Nie przechowuj danych EEG uczestników w Git ani artefaktach.
